@@ -619,3 +619,36 @@ dialog#especie-success-modal::backdrop {
   }
 }
 
+
+
+/* Aviso de inscrições encerradas */
+.registrations-closed-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(255, 255, 255, 0.38);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  pointer-events: all;
+}
+.registrations-closed-message {
+  width: min(100%, 440px);
+  padding: clamp(1.6rem, 5vw, 2.4rem);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 18px 50px rgba(86, 58, 121, 0.18);
+  text-align: center;
+}
+.registrations-closed-message p {
+  margin: 0;
+  color: var(--texto-escuro);
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.25rem, 4.5vw, 1.7rem);
+  font-weight: 600;
+  line-height: 1.45;
+}
