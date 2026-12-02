@@ -622,6 +622,7 @@ dialog#especie-success-modal::backdrop {
 
 
 /* Aviso de inscrições encerradas */
+.registrations-closed-overlay[hidden] { display: none !important; }
 .registrations-closed-overlay {
   position: fixed;
   inset: 0;
