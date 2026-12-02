@@ -174,5 +174,24 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const overlay = document.querySelector('.registrations-closed-overlay');
+            if (!overlay) return;
+            // Mantém o bloqueio visível até confirmar no banco que as inscrições estão abertas.
+            const { data, error } = await supabaseClient
+                .from('registration_settings')
+                .select('is_open')
+                .eq('id', 1)
+                .maybeSingle();
+            if (!error && data && data.is_open === true) {
+                overlay.hidden = true;
+                overlay.setAttribute('aria-hidden', 'true');
+            } else {
+                overlay.hidden = false;
+                overlay.removeAttribute('aria-hidden');
+            }
+        });
+    </script>
 </body>
 </html>
