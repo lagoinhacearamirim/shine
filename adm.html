@@ -224,6 +224,20 @@
             outline-offset: 1px;
         }
 
+        .registration-control {
+            display:flex; align-items:center; justify-content:space-between; gap:1rem;
+            flex-wrap:wrap; background:#fff; border:1px solid var(--lilas-suave);
+            border-radius:16px; padding:1rem 1.25rem; margin-bottom:1.5rem;
+            box-shadow:0 4px 15px rgba(74,46,93,.05);
+        }
+        .registration-control strong { color:var(--lilas-profundo); display:block; margin-bottom:.25rem; }
+        .registration-control small { color:#666; }
+        .registration-switch { display:flex; align-items:center; gap:.7rem; font-weight:700; }
+        .registration-switch input { appearance:none; width:54px; height:30px; border-radius:99px; background:#cbd5e1; position:relative; cursor:pointer; transition:background .2s; margin:0; }
+        .registration-switch input::before { content:""; position:absolute; width:22px; height:22px; top:4px; left:4px; border-radius:50%; background:#fff; box-shadow:0 1px 4px #0003; transition:transform .2s; }
+        .registration-switch input:checked { background:#16a34a; }
+        .registration-switch input:checked::before { transform:translateX(24px); }
+        .registration-switch input:disabled { opacity:.55; cursor:wait; }
         .btn-delete {
             background: #fff1f1;
             color: #a32323;
@@ -287,6 +301,16 @@
             </div>
         </div>
 
+        <section class="registration-control" aria-label="Controle de inscrições">
+            <div>
+                <strong>Inscrições do Shine</strong>
+                <small id="registration-status">Carregando configuração...</small>
+            </div>
+            <label class="registration-switch" for="registration-switch">
+                <span id="registration-switch-label">OFF</span>
+                <input type="checkbox" id="registration-switch" role="switch" aria-label="Abrir ou fechar inscrições" disabled>
+            </label>
+        </section>
         <div class="actions-bar">
             <button id="btn-export-pdf" class="btn">Baixar Relatório para Portaria (PDF)</button>
         </div>
@@ -406,6 +430,53 @@
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         let globalInscricoes = [];
+
+        async function carregarControleInscricoes() {
+            const controle = document.getElementById('registration-switch');
+            const status = document.getElementById('registration-status');
+            const label = document.getElementById('registration-switch-label');
+            const { data, error } = await supabaseClient
+                .from('registration_settings')
+                .select('is_open')
+                .eq('id', 1)
+                .maybeSingle();
+            if (error || !data) {
+                status.textContent = 'Não foi possível carregar a configuração.';
+                console.error('Erro ao carregar controle de inscrições:', error);
+                return;
+            }
+            controle.checked = data.is_open === true;
+            controle.disabled = false;
+            label.textContent = controle.checked ? 'ON' : 'OFF';
+            status.textContent = controle.checked ? 'Inscrições abertas — formulário liberado.' : 'Inscrições encerradas — formulário bloqueado.';
+        }
+
+        document.getElementById('registration-switch').addEventListener('change', async event => {
+            const controle = event.currentTarget;
+            const status = document.getElementById('registration-status');
+            const label = document.getElementById('registration-switch-label');
+            const novoEstado = controle.checked;
+            controle.disabled = true;
+            status.textContent = 'Salvando configuração...';
+            const { data, error } = await supabaseClient
+                .from('registration_settings')
+                .update({ is_open: novoEstado, updated_at: new Date().toISOString() })
+                .eq('id', 1)
+                .select('is_open')
+                .maybeSingle();
+            controle.disabled = false;
+            if (error || !data) {
+                controle.checked = !novoEstado;
+                label.textContent = controle.checked ? 'ON' : 'OFF';
+                status.textContent = 'Não foi possível salvar. Tente novamente.';
+                console.error('Erro ao alterar abertura das inscrições:', error);
+                alert('Não foi possível alterar o status das inscrições.');
+                return;
+            }
+            controle.checked = data.is_open === true;
+            label.textContent = controle.checked ? 'ON' : 'OFF';
+            status.textContent = controle.checked ? 'Inscrições abertas — formulário liberado.' : 'Inscrições encerradas — formulário bloqueado.';
+        });
 
         async function carregarDados() {
             const { data, error } = await supabaseClient
@@ -761,6 +832,7 @@
         document.getElementById('search-camisas').addEventListener('input', () => renderizarPainel(globalInscricoes));
 
         // Carrega os dados ao abrir a página
+        carregarControleInscricoes();
         carregarDados();
     </script>
 </body>
